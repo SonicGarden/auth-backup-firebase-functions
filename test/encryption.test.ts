@@ -3,21 +3,22 @@ import { describe, expect, it, vi } from "vitest";
 // @google-cloud/kms をモック化
 vi.mock("@google-cloud/kms", () => {
   return {
-    KeyManagementServiceClient: vi.fn().mockImplementation(() => {
-      return {
-        cryptoKeyPath: vi.fn((projectId, region, keyringName, keyName) => {
+    // NOTE: vitest 4 では new で呼ばれるモックにアロー関数を使えない
+    KeyManagementServiceClient: vi.fn(
+      class {
+        cryptoKeyPath = vi.fn((projectId, region, keyringName, keyName) => {
           return `projects/${projectId}/locations/${region}/keyRings/${keyringName}/cryptoKeys/${keyName}`;
-        }),
-        encrypt: vi.fn(async ({ plaintext }) => {
+        });
+        encrypt = vi.fn(async ({ plaintext }) => {
           // モック実装: 平文をそのまま返す（実際の暗号化はしない）
           return [{ ciphertext: plaintext }];
-        }),
-        decrypt: vi.fn(async ({ ciphertext }) => {
+        });
+        decrypt = vi.fn(async ({ ciphertext }) => {
           // モック実装: 暗号文をそのまま返す（実際の復号化はしない）
           return [{ plaintext: ciphertext }];
-        }),
-      };
-    }),
+        });
+      },
+    ),
   };
 });
 

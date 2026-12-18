@@ -2,6 +2,27 @@
 
 このパッケージの利用者に影響する変更を記録します。
 
+## 2.1.0
+
+### 変更
+
+- 依存パッケージの脆弱性を解消するため、依存の版を上げました。`backupAuth` と `restoreAuth` の使い方、バックアップの形式と暗号化の形式は変わりません。
+  - `@google-cloud/storage`: `^7.7.0` → `^9.0.0`
+  - `@google-cloud/kms`: `^4.0.1` → `^6.5.0`
+  - `firebase-tools`: `^15.34.1` → `^15.39.0`
+- Cloud Storage の操作が失敗したときに `backupAuth` と `restoreAuth` が投げるエラーの型が、`@google-cloud/storage` の `ApiError` から `gaxios` の `GaxiosError` に変わります。
+  エラーをログに出すだけなら影響はありません。`instanceof ApiError` やエラーのプロパティで処理を分けている場合は見直してください。
+
+### 利用側で `@google-cloud/storage` と `@google-cloud/kms` の版をそろえる場合
+
+利用側でも `@google-cloud/storage` を 9 系、`@google-cloud/kms` を 6 系にそろえると、同じパッケージが 2 つの版で入るのを避けられます。どちらも Node.js 22 以上が必要です。
+`@google-cloud/storage` 9 系では、ほかに次の点が変わっています（詳しくは [MIGRATION.md](https://github.com/googleapis/google-cloud-node/blob/main/handwritten/storage/MIGRATION.md) を参照してください）。
+`bucket().file().download()` のような通常のメソッドを使うだけなら、変更は要りません。
+
+- `ApiError` が export されなくなりました。
+- 応答の `apiResponse.headers` が標準の `Headers` オブジェクトになりました（値は `.get('名前')` で取ります）。
+- 低レベルのリクエストのオプション名が `uri` / `qs` / `json` から `url` / `params` / `data` に変わりました。
+
 ## 2.0.0
 
 ### 互換性のない変更
